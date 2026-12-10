@@ -173,3 +173,5 @@ The start-up photo (`images/c64.jpg`) is [Commodore64.jpg](https://commons.wikim
 ## License
 
 The code is released under the [MIT License](LICENSE). The GB64 data and the start-up photo are covered by their own terms, as described in Credits.
+
+If Gamebase64 Browser and Player is useful to you, you can support its development on [Ko-fi](https://ko-fi.com/dimfil).
