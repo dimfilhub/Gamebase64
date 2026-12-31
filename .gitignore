@@ -4,6 +4,9 @@
 /sources/
 /dist/
 /GBC_v19.mdb
+/gbc64.sqlite3
+/gbc64.sqlite3.bak
+/gbc64.sqlite3.new
 __pycache__/
 /config.json
 /Gamebase64.spec

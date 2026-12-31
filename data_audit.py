@@ -1,5 +1,6 @@
 """Create the data/ folder tree and report files the DB references but are missing."""
 from data_layout import DataLayout
+from mdb_database import DATABASE_URL, FILES_URL, TESTED_VERSION
 from repository import GameRepository
 
 
@@ -26,16 +27,25 @@ class DataAudit:
             self.make_folders()
         except OSError as e:
             return f"Cannot create the data folders under:\n{layout.data}\n\n{e}"
+        if not layout.db_path.is_file():
+            return ("The game database is not installed yet.\n\n"
+                    f"1. Download \"GB64 v19 Database\" (gb64v19.7z) from:\n{DATABASE_URL}\n"
+                    "2. Open it and copy the gb64v19.zip inside to the sources folder.\n"
+                    f"3. Download Games.zip and any extras to the same folder from:\n{FILES_URL}\n"
+                    "4. Click Populate folders in the window that opens next.\n\n"
+                    f"The app is tested with {TESTED_VERSION}.")
         if any(p.is_file() for p in layout.games.rglob("*")):
             return None
         zips = sorted(layout.sources.glob("*.zip")) if layout.sources.is_dir() else []
         if zips:
             return (f"No game files found in:\n{layout.games}\n\n"
-                    f"{len(zips)} zip(s) are waiting in sources/. Run:\n    python3 populate.py")
+                    f"{len(zips)} zip(s) are waiting in:\n{layout.sources}\n\n"
+                    "Choose Gamebase > Populate folders… to extract them.")
         return (f"No game files found in:\n{layout.games}\n\n"
-                "Put the source zips in sources/ and run:\n    python3 populate.py\n\n"
-                "The GameBase 64 collection is available from:\n"
-                "http://www.gb64.com/\n"
+                f"Put the source zips in:\n{layout.sources}\n\n"
+                "and choose Gamebase > Populate folders…\n\n"
+                f"Download Games.zip and any extras from:\n{FILES_URL}\n\n"
+                f"The app is tested with {TESTED_VERSION}.\n"
                 "All credit goes to the GB64 team and its contributors.")
 
     def missing(self, limit=None):

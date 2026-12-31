@@ -1,4 +1,4 @@
-"""Extract the zips in sources/ into the data/ tree.
+"""Convert the game database and extract the zips in sources/ into the data/ tree.
 
 Usage: python3 populate.py [--dry-run]
 
@@ -102,4 +102,30 @@ class Populator:
 
 
 if __name__ == "__main__":
-    Populator(DataLayout()).run(dry="--dry-run" in sys.argv)
+    # imported here: only the command line needs them at this level
+    from mdb_database import (DATABASE_URL, TESTED_VERSION, DatabaseError, convert_database,
+                              find_mdb)
+    from repository import GameRepository
+
+    _layout, _dry = DataLayout(), "--dry-run" in sys.argv
+    _populator = Populator(_layout)
+    _mdb = find_mdb(_layout.sources, skip=_populator.plan)
+    _failed = False
+    if not _mdb:
+        print(f"missing: game database (gb64v19.zip, inside gb64v19.7z from {DATABASE_URL})")
+    elif _dry:
+        print(f"{_mdb[0].name}: would convert the game database if it changed")
+    else:
+        try:
+            _new, _tested = convert_database(_layout.db_path, *_mdb)
+            if _new:
+                _repo = GameRepository(_layout.db_path)
+                _repo.install(_new)
+                _repo.close()
+            print(f"{_mdb[0].name}: database {'converted' if _new else 'already up to date'}"
+                  + ("" if _tested else f". The app is tested with {TESTED_VERSION}; with this version, some details may be missing."))
+        except (DatabaseError, OSError) as e:
+            _failed = True
+            print(f"{_mdb[0].name}: the database could not be converted: {e}")
+    _populator.run(dry=_dry)
+    sys.exit(_failed)

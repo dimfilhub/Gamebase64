@@ -1,8 +1,8 @@
 """Build a standalone executable for the current OS with PyInstaller (run: python build.py).
 
-Needs: pip install pyinstaller pillow
-The database and the data/vice folder are copied next to the app; the (large) game data
-folder is chosen by the user in Settings, or placed next to the app as data/.
+Needs: pip install -r requirements.txt
+On Windows/Linux the data/vice folder is copied next to the app. The database is converted from the
+user's sources, and the (large) game data folder is chosen in Settings, or placed next to the app as data/.
 """
 import plistlib
 import re
@@ -58,7 +58,7 @@ Path("build").mkdir(exist_ok=True)
 icon = make_icon(Path("images/icon.png"), Path("build/app_icon"))
 if icon:
     args += ["--icon", str(icon)]
-if sys.platform != "darwin":  # Windows/Linux: single executable in dist/, next to the database
+if sys.platform != "darwin":  # Windows/Linux: single executable in dist/
     args.append("--onefile")
 PyInstaller.__main__.run(args)
 
@@ -72,7 +72,7 @@ if sys.platform == "darwin":
     plist_path.write_bytes(plistlib.dumps(plist))
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
 
-# Ship the database and VICE config next to the app, where DataLayout looks for them.
-dist = Path("dist")
-shutil.copy("gbc64.sqlite3", dist / "gbc64.sqlite3")
-shutil.copytree("data/vice", dist / "data" / "vice", dirs_exist_ok=True)
+# Windows/Linux: ship the VICE config next to the app, where DataLayout looks for it.
+# macOS keeps its files in ~/Library/Application Support instead (see data_layout.packaged_root).
+if sys.platform != "darwin":
+    shutil.copytree("data/vice", Path("dist") / "data" / "vice", dirs_exist_ok=True)

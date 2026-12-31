@@ -14,13 +14,25 @@ from config import Config
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 
 
+def packaged_root(exe, platform, home):
+    """Folder for the writable files of a packaged app."""
+    # macOS: <folder>/Gamebase64.app/Contents/MacOS/Gamebase64
+    if platform != "darwin" or exe.parents[2].suffix != ".app":
+        return exe.parent
+    beside = exe.parents[3]
+    if any((beside / name).is_file() for name in ("config.json", "gbc64.sqlite3")):
+        return beside  # an existing setup next to the app stays there
+    # macOS may run a downloaded app from a read-only copy, so a new setup cannot live beside it
+    return home / "Library" / "Application Support" / "Gamebase64"
+
+
 def _app_root():
     """Folder holding the writable files (database, config.json, data/)."""
     if not getattr(sys, "frozen", False):
         return Path(__file__).resolve().parent
-    exe = Path(sys.executable).resolve()
-    # macOS: <folder>/Gamebase64.app/Contents/MacOS/Gamebase64 -> <folder>
-    return exe.parents[3] if sys.platform == "darwin" and exe.parents[2].suffix == ".app" else exe.parent
+    root = packaged_root(Path(sys.executable).resolve(), sys.platform, Path.home())
+    root.mkdir(parents=True, exist_ok=True)
+    return root
 
 
 PROJECT_ROOT = _app_root()

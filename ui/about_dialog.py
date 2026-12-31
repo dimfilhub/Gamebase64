@@ -2,10 +2,12 @@ import tkinter as tk
 import webbrowser
 from tkinter import ttk
 
+from mdb_database import TESTED_VERSION
 from ui.populate_dialog import SOURCES_URL
 from ui.style import BACKGROUND_COLOR, LINK_COLOR
 
-ABOUT_TEXT = ("Gamebase64 Browser and Player: a browser and launcher for the GameBase 64 collection.\n\n"
+ABOUT_TEXT = ("Gamebase64 Browser and Player: a browser and launcher for the GameBase 64 collection.\n"
+              f"Tested with {TESTED_VERSION}.\n\n"
               "@Dimfil 2026\n\n"
               "Game data and files come from the GameBase 64 (GB64) project. "
               "All credit goes to the GB64 team and its contributors.")

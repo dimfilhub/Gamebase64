@@ -21,7 +21,7 @@ from ui.style import BACKGROUND_COLOR, AppStyle
 from update_check import UpdateChecker
 
 APP_NAME = "Gamebase64 Browser and Player"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".gif", ".bmp"}
 
 
@@ -64,6 +64,8 @@ class App(tk.Tk):
         problem = DataAudit(self.layout, self.repo).startup_problem()
         if problem:
             messagebox.showwarning("Data folder", problem, parent=self)
+        if not self.layout.db_path.is_file():
+            self.open_populate()
 
     def _maximize(self):
         """Fill the available screen area (menu bar / taskbar excluded), not true fullscreen."""
