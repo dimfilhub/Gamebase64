@@ -43,12 +43,14 @@ def is_newer(latest: str, current: str) -> bool:
 
 
 def _ssl_context():
-    """Packaged apps often have no system certificates; use certifi's when it is installed."""
+    """The system's certificates plus certifi's: packaged apps often cannot find the system's."""
+    context = ssl.create_default_context()
     try:
         import certifi
-        return ssl.create_default_context(cafile=certifi.where())
+        context.load_verify_locations(cafile=certifi.where())
     except (ImportError, OSError):
-        return None
+        pass
+    return context
 
 
 def fetch_latest(url: str = API_URL, timeout: float = TIMEOUT) -> Release:

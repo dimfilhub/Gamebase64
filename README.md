@@ -59,7 +59,7 @@ Help:
 ## Requirements
 
 - Python 3 with Tk (the standard `tkinter`)
-- [access-parser](https://github.com/ClarotyICS/access_parser) (reads the database) and [Pillow](https://python-pillow.org/): `pip install -r requirements.txt`
+- [access-parser](https://github.com/ClarotyICS/access_parser) (reads the database), [Pillow](https://python-pillow.org/) and [certifi](https://github.com/certifi/python-certifi) (certificates for the update check): `pip install -r requirements.txt`
 - [VICE](https://vice-emu.sourceforge.io/) (the `x64sc` emulator) to launch games. Browsing works without it.
 
 ### Quick start with the launchers

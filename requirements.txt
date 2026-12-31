@@ -1,3 +1,4 @@
 pillow
 access-parser==0.0.6
+certifi
 pyinstaller
